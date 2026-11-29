@@ -15,7 +15,8 @@ import org.json.JSONObject
 class KokoroSynthesizer(context: Context, root: File) {
     private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
     private val model = OrtSession.SessionOptions().use { options ->
-        options.setIntraOpNumThreads(2); options.setInterOpNumThreads(1)
+        options.setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
+        options.setInterOpNumThreads(1)
         environment.createSession(File(root, "model.int8.onnx").path, options)
     }
     private val phonemizer = MisakiPhonemizer(context, environment)

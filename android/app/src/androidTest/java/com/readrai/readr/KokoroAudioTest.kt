@@ -11,7 +11,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Manual real-model check, selected explicitly; downloads 132 MB if needed. */
+/** Manual real-model check; install the 132 MB voice through Settings first. */
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.CLASS)
 annotation class ModelDownloadTest
@@ -48,6 +48,12 @@ class KokoroAudioTest {
             }
             assertTrue(observer.statuses.contains("speaking"))
             assertTrue("The long Alice passage was played", observer.sentences.any { it.contains("Alice was beginning") })
+        } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
+            throw AssertionError(
+                "Real narration timed out: state=${onMain { narration.stateJSON() }}, " +
+                    "statuses=${observer.statuses}, holds=${observer.holds}, spoken=${observer.spoken}",
+                failure,
+            )
         } finally { onMain { narration.stop(); backend.release() }; root.deleteRecursively() }
     }
 

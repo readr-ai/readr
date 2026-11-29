@@ -722,3 +722,34 @@ screen off; none of them reaches the network.
 Every packaged Swift library is checked against the facade's `DT_NEEDED`
 entries (transitively) at build time, so a new Foundation module the kit
 starts using fails the build instead of the app's first launch.
+
+
+## Physical release-model comparison
+
+Install voices once through Settings before running a real-model probe. The
+manual `KokoroForegroundAudioTest` runs the existing audio checks unchanged
+with `MainActivity` visible, verifies window focus, and keeps the display on
+until its ActivityScenario is closed. It is excluded from the default suite
+by `ModelDownloadTest`, like `KokoroAudioTest`.
+
+Build matching release instrumentation:
+
+```sh
+./android/gradlew -p android -PreadrTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest
+```
+
+Do not pair a debug instrumentation APK with a release app: Kotlin internal
+names carry the module variant suffix. Default builds and CI still use the
+debug target. A local QA installation may sign both release-variant app and
+test APKs with the same existing development certificate. That does not make
+an APK suitable for production distribution.
+
+Install both with `adb -s SERIAL install -r` to preserve the library, then run:
+
+```sh
+adb -s SERIAL shell am instrument -w -e class com.readrai.readr.KokoroForegroundAudioTest -e notAnnotation none -e timeout_msec 180000 com.readrai.readr.test/com.readrai.readr.ReadrTestRunner
+```
+
+Keep the phone unlocked and Readr visible. Restore temporary volume, keyboard
+and charging-display settings after testing. The model probe does not prove
+Gemini Nano eligibility or store distribution.

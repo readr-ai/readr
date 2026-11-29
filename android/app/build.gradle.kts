@@ -19,7 +19,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "3.4.0"
         testInstrumentationRunner = "com.readrai.readr.ReadrTestRunner"
         // Third-party AARs include 32-bit libraries. Package only ABIs for
         // which ReadrKit's Swift/JNI facade is actually built.
@@ -37,6 +37,13 @@ android {
         // Real-model download/audio proof is an explicit manual integration run.
         testInstrumentationRunnerArguments["notAnnotation"] = "com.readrai.readr.ModelDownloadTest"
     }
+
+    // Manual release-model probes must compile against the release Kotlin
+    // module too: internal names differ between app_debug and app_release.
+    // Default CI keeps its existing debug test target.
+    testBuildType = providers.gradleProperty("readrTestBuildType").orNull?.also {
+        require(it in setOf("debug", "release")) { "readrTestBuildType must be debug or release" }
+    } ?: "debug"
 
     buildTypes {
         release {

@@ -44,8 +44,15 @@ class KokoroSpeechBackend(context: Context, private val events: NarrationEvents)
                 for (request in requests) {
                     ensureActive()
                     if (!request.english() || request.speaker() < 0 || request.text.length > 1600 || buffer.seconds(request.key()) != null) continue
-                    val audio = store.withEngine { it.generate(request.text, request.speaker(), request.rate.toFloat().coerceIn(0.5f, 3f)) }
-                    buffer.put(request.key(), audio)
+                    store.withEngine { engine ->
+                        // Publish before releasing native ownership. A speaker
+                        // waiting for this inference must see the completed PCM
+                        // when it acquires the same lock, even if lookahead was
+                        // cancelled while the native call was running.
+                        if (buffer.seconds(request.key()) == null) {
+                            buffer.put(request.key(), engine.generate(request.text, request.speaker(), request.rate.toFloat().coerceIn(0.5f, 3f)))
+                        }
+                    }
                 }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { android.util.Log.w("Readr.Kokoro", "Lookahead synthesis failed; the sentence will be retried when played", e) }
@@ -93,7 +100,8 @@ class KokoroSpeechBackend(context: Context, private val events: NarrationEvents)
                 else output.setBufferSizeInFrames(sampleRate / 8)
                 output.setVolume(volume.toFloat().coerceIn(0f, 1f))
                 var written = 0L
-                val prepared = buffer.take(Ahead(text, language, voiceID, rate).key())
+                val sentenceKey = Ahead(text, language, voiceID, rate).key()
+                val prepared = buffer.take(sentenceKey)
                 coroutineScope {
                     // Keep one chunk ahead while AudioTrack consumes the current
                     // chunk. Future-sentence lookahead waits until this sentence
@@ -102,11 +110,20 @@ class KokoroSpeechBackend(context: Context, private val events: NarrationEvents)
                     val producer = launch {
                         try {
                             if (prepared != null) generatedChunks.send(prepared)
-                            else for (chunk in chunks(text)) {
+                            else for ((index, chunk) in chunks(text).withIndex()) {
                                 ensureActive(); checkCurrent(token)
-                                val generated = store.withEngine { it.generate(chunk, speaker, rate.toFloat().coerceIn(0.5f, 3f)) }
+                                val (generated, coversSentence) = store.withEngine { engine ->
+                                    // Lookahead may have completed while this
+                                    // request waited for native ownership. Reuse
+                                    // the whole sentence instead of generating
+                                    // its chunks a second time.
+                                    val completed = if (index == 0) buffer.take(sentenceKey) else null
+                                    if (completed != null) completed to true
+                                    else engine.generate(chunk, speaker, rate.toFloat().coerceIn(0.5f, 3f)) to false
+                                }
                                 ensureActive(); checkCurrent(token)
                                 generatedChunks.send(generated)
+                                if (coversSentence) break
                             }
                             checkCurrent(token)
                             sentencePrepared = true
