@@ -72,6 +72,9 @@ packages:
   swift-huggingface:
     url: https://github.com/huggingface/swift-huggingface.git
     exactVersion: "0.10.0"
+  MLXLLM:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    exactVersion: "3.31.4"
   # Readium's paginated navigator (reflow/fonts/decorations) is an optional
   # rendering upgrade tracked for a later milestone:
   # ReadiumNavigator:
@@ -106,6 +109,12 @@ targets:
         platformFilter: iOS
       - package: MLX
         product: MLX
+        platformFilter: iOS
+      - package: MLXLLM
+        product: MLXLLM
+        platformFilter: iOS
+      - package: MLXLLM
+        product: MLXLMCommon
         platformFilter: iOS
       - package: swift-huggingface
         product: HuggingFace
@@ -176,7 +185,7 @@ targets:
         # local or CI build otherwise reported 0.1.0, which made crash and
         # feedback triage lie about which version a report came from. Bump this
         # with each release tag.
-        MARKETING_VERSION: "3.3.1"
+        MARKETING_VERSION: "3.4.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.9"
         # FluidAudio is Apple-silicon-only in practice: its NemoTextProcessing

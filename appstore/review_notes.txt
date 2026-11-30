@@ -21,27 +21,31 @@ so any of these works:
 Any DRM-free EPUB or PDF already on the device works the same way — for
 example, tap any PDF in Files and choose Readr.
 
-WHAT TO TEST ONCE A BOOK IS OPEN (no account, no network needed)
+WHAT TO TEST ONCE A BOOK IS OPEN (no account; install narration assets first)
 - Read: three layouts (scroll, single page, two-page spread), Paper/Sepia/
   Dark themes, typeface and spacing, table of contents, bookmarks, in-book
   search, footnote popups.
 - Listen: tap Listen and the book is read aloud from the current page, with
   sentence and chapter skip, speed and voice changes mid-sentence, a sleep
-  timer, and lock-screen and headphone controls. On iOS 26.4 and later
-  narration uses Apple's system voices only: Readr's own neural voice
-  (Readr Voice) is disabled on these versions by design, and nothing is
-  downloaded.
+  timer, and lock-screen and headphone controls. Narration uses Kokoro
+  neural voices in English. The first use needs an explicit model download;
+  progress and retry are shown. No Apple/system voice is used as fallback.
+  If prepared audio runs out while locked, unlock and resume preparation.
 - Highlight and take notes, then open the Notes panel and export to Markdown.
 - iPad specifically: sidebar and reader side by side, two-page spreads, and
   hardware keyboard page turns.
 
 THE AI FEATURES ARE OPTIONAL AND BRING-YOUR-OWN
-"Ask" needs an AI account belonging to the user: Settings (gear icon) ->
-paste an API key for Anthropic, OpenAI or OpenRouter, or use Sign in with
-OpenRouter. This is the user's own third-party account, not a Readr account,
-and Readr never receives it — keys are stored in the device Keychain.
-Without credentials, Ask shows an explanatory empty state rather than
-failing; that is intended, not a broken build. With a key connected, Ask
+"Ask" can use optional on-device AI on compatible hardware. Settings ->
+AI Providers offers downloaded Qwen models on supported iPhones/iPads,
+with an explicit download, progress, cancellation and removal. Model files
+are verified; subsequent inference uses local files. Availability and
+memory requirements appear in Settings. Generation stops if backgrounded.
+Alternatively, connect Anthropic, OpenAI or OpenRouter, or sign in with
+OpenRouter. These are the user's third-party accounts; keys stay in the
+Keychain and requests go directly to the selected provider. Without a
+ready local model or connected provider, Ask explains how to set one up.
+With an active provider, Ask
 answers from the pages read so far and never reveals what is ahead; a
 "Whole book" switch at the top of the panel lifts that for readers who
 want it. Everything described above works fully without a key.

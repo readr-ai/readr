@@ -143,8 +143,8 @@ fun AnnotationCapsule(
             .background(palette.elevated, RoundedCornerShape(50))
             .border(1.dp, palette.line, RoundedCornerShape(50))
             // Four colour dots, Ask, Note and Copy — plus ✕ on a highlight
-            // the reader tapped — are 7 to 8 fingertip-sized targets, and at
-            // 44 dp each they are past the 360 dp of the narrowest phone
+            // the reader tapped — are 7 to 8 fingertip-sized targets. At
+            // 44 dp or more each, they are past the 360 dp of the narrowest phone
             // before the labels are counted. The row scrolls rather than
             // pushing the last of them off the screen: everything stays
             // reachable, and a test taps through `performScrollTo()`.
@@ -167,7 +167,7 @@ fun AnnotationCapsule(
             IconButton(
                 onClick = onRemove,
                 modifier = Modifier
-                    .size(touchTarget)
+                    .size(48.dp)
                     .testTag("annotation.remove")
                     .semantics { contentDescription = "Remove highlight" },
             ) { Text("✕", fontSize = 13.sp, color = palette.faint) }
@@ -265,7 +265,10 @@ fun AnnotationCapsule(
         IconButton(
             onClick = onCopy,
             modifier = Modifier
-                .size(touchTarget)
+                // Match Material's minimum instead of coercing a 48 dp
+                // button into 44 dp. Fractional densities otherwise leave
+                // its semantics one pixel beyond the scroll viewport.
+                .size(48.dp)
                 .testTag("annotation.copy")
                 .semantics { contentDescription = "Copy" },
         ) { CopyGlyph(palette.muted) }

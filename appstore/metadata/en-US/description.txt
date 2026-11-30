@@ -16,10 +16,10 @@ Back after a week away? Tap Recap on your Continue Reading card and Readr
 tells you the story so far, from only the pages you've read — it can't
 spoil what comes next.
 
-Ask needs an AI account of your own: connect an Anthropic, OpenAI or
-OpenRouter key, or sign in with OpenRouter. You pay that company directly for
-what you use, and you can change or disconnect at any time. On an Apple
-silicon Mac you can use a local Ollama model instead and stay offline. Without one, Readr is still a complete reader — Ask simply stays off.
+Choose optional on-device AI on a compatible device, including downloaded
+Qwen on iPhone and iPad, or connect Anthropic, OpenAI or OpenRouter. Cloud
+providers bill you directly. Apple silicon Macs can use local Ollama.
+Reading works without an AI provider.
 
 LISTEN
 Press Listen and Readr reads the book aloud, starting from the page you're on
@@ -32,8 +32,8 @@ device: no account, no subscription, and nothing about your book ever leaves
 the device to be read aloud. Its voice model downloads once, the first time
 you listen, and the Listen card shows the wait. Readr Voice keeps reading with the screen locked: it reads ahead
 while the app is open and plays from that with the phone in your pocket.
-Prefer Apple's built-in voices? They're a tap away under "Other voices" in
-the Aa menu's Voice row, with nothing to download at all.
+Narration uses Kokoro voices in English. Unsupported languages or failed
+setup show guidance and a retry instead of switching to a system voice.
 
 Skip by sentence, jump chapters from Contents, change the speed or the voice mid-sentence and
 it carries on from that word, and set a sleep timer that counts listening
@@ -48,10 +48,10 @@ an editable draft you can export as Markdown.
 
 PRIVACY
 No usage tracking. No account. No subscription. Your books, highlights, notes and questions
-live on your device, and reading them aloud happens there too. When you use
-Ask, your question and the book text needed to answer it go straight to the
-company you connected — never through a Readr server, because there isn't
-one. Your keys are stored in the device Keychain.
+live on your device, and reading them aloud happens there too. On-device
+Ask stays local after model setup. With a cloud provider, your question and
+needed book text go directly to that company, never through a Readr server.
+Your keys are stored in the device Keychain.
 
 READING THAT FEELS LIKE READING
 • EPUB, PDF, plain-text and Markdown — DRM-free files you own
